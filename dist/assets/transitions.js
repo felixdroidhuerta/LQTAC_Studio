@@ -7,8 +7,119 @@
     {id:'circleopen',name:'Apertura circular',description:'Un círculo revela el siguiente vídeo.'},
     {id:'pixelize',name:'Pixelado',description:'Pixelado progresivo y fundido.'},
     {id:'crosswarp',name:'Zoom deformado',description:'Los vídeos se deforman y acercan durante el cambio.'},
+    {id:'flashWhite',name:'Destello blanco',description:'Un fogonazo de luz blanca tapa el corte.'},
+    {id:'flashGold',name:'Destello dorado',description:'Un fogonazo cálido y dorado tapa el corte.'},
+    {id:'dipBlack',name:'Fundido a negro',description:'La imagen se apaga a negro y vuelve con el siguiente vídeo.'},
+    {id:'lightDoor',name:'Puerta de luz',description:'Un haz de luz vertical se abre y revela el siguiente vídeo.'},
+    {id:'blurDissolve',name:'Desenfoque',description:'Los vídeos se desenfocan mientras se mezclan.'},
+    {id:'zoomBlur',name:'Zoom de luz',description:'Acercamiento con estela radial y un destello suave.'},
+    {id:'wipeUp',name:'Barrido arriba',description:'El siguiente vídeo sube desde abajo con borde suave.'},
+    {id:'wipeDown',name:'Barrido abajo',description:'El siguiente vídeo baja desde arriba con borde suave.'},
+    {id:'inkSpread',name:'Mancha de tinta',description:'Una mancha de tinta se extiende y deja ver el siguiente vídeo.'},
+    {id:'filmBurn',name:'Película quemada',description:'Una quemadura cálida de celuloide se abre paso.'},
     {id:'lumaMask',name:'Máscara personalizada',description:'Usa tu imagen: las zonas claras revelan primero el vídeo.'}
   ];
+  // Original LQTAC transitions (no external shaders). Each one returns the exact source at progress 0 and 1.
+  const S=window.LQTACTransitionShaders;
+  const common=`
+    float lqHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float lqNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+      return mix(mix(lqHash(i),lqHash(i+vec2(1.,0.)),f.x),mix(lqHash(i+vec2(0.,1.)),lqHash(i+vec2(1.,1.)),f.x),f.y);}
+    float lqFbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*lqNoise(p);p*=2.03;a*=.5;}return v;}
+    vec4 lqEnds(vec2 uv){return progress<=0.?getFromColor(uv):getToColor(uv);}`;
+  const flash=color=>`${common}
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      vec4 base=mix(getFromColor(uv),getToColor(uv),smoothstep(.4,.6,progress));
+      float f=pow(sin(progress*3.14159265),1.6);
+      vec3 light=${color};
+      vec3 rgb=mix(base.rgb+light*f*.35,light,f*f);
+      return vec4(rgb,max(base.a,f));
+    }`;
+  S.flashWhite=flash('vec3(1.,.985,.96)');
+  S.flashGold=flash('vec3(1.,.8,.5)');
+  S.dipBlack=`${common}
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      vec4 base=progress<.5?getFromColor(uv):getToColor(uv);
+      float f=smoothstep(0.,1.,1.-abs(progress*2.-1.));
+      return vec4(base.rgb*(1.-f),max(base.a,f));
+    }`;
+  S.lightDoor=`${common}
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      float d=abs(uv.x-.5);
+      float open=smoothstep(.18,1.,progress);
+      float hw=open*.56;
+      float reveal=1.-smoothstep(hw,hw+.05,d);
+      vec4 c=mix(getFromColor(uv),getToColor(uv),reveal);
+      float fade=1.-smoothstep(.75,1.,progress);
+      float beam=exp(-pow(d/(.008+.05*progress),2.))*smoothstep(0.,.25,progress)*(1.-open);
+      float edge=exp(-pow((d-hw)/.025,2.))*smoothstep(.1,.3,progress);
+      float glow=(beam*.9+edge*.8)*fade;
+      vec3 light=vec3(1.,.86,.62);
+      return vec4(c.rgb+light*glow,max(c.a,min(1.,glow)));
+    }`;
+  S.blurDissolve=`${common}
+    vec4 blurred(vec2 uv,float r,bool to){
+      vec4 sum=vec4(0.);
+      for(int i=0;i<12;i++){float a=float(i)*.5235988;vec2 o=vec2(cos(a),sin(a)*ratio)*r;
+        vec2 p1=clamp(uv+o,.001,.999),p2=clamp(uv+o*.5,.001,.999);sum+=to?getToColor(p1)+getToColor(p2):getFromColor(p1)+getFromColor(p2);}
+      return sum/24.;
+    }
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      float r=sin(progress*3.14159265)*.018;
+      return mix(blurred(uv,r,false),blurred(uv,r,true),smoothstep(.3,.7,progress));
+    }`;
+  S.zoomBlur=`${common}
+    vec4 radial(vec2 uv,float scale,float strength,bool to){
+      vec2 c=uv-.5;vec4 sum=vec4(0.);
+      for(int i=0;i<10;i++){vec2 p=clamp(c/(scale*(1.+strength*float(i)/9.))+.5,.001,.999);sum+=to?getToColor(p):getFromColor(p);}
+      return sum/10.;
+    }
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      float p=progress,s=sin(p*3.14159265);
+      vec4 a=radial(uv,1.+p*.6,s*.25,false);
+      vec4 b=radial(uv,1.6-p*.6,s*.25,true);
+      vec4 c=mix(a,b,smoothstep(.35,.65,p));
+      float f=pow(s,4.)*.35;
+      return vec4(mix(c.rgb,vec3(1.,.95,.88),f),max(c.a,f));
+    }`;
+  const wipe=dir=>`${common}
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      float y=${dir};float soft=.08;
+      float reveal=smoothstep(y-soft,y+soft,progress*(1.+2.*soft)-soft);
+      return mix(getFromColor(uv),getToColor(uv),reveal);
+    }`;
+  S.wipeUp=wipe('uv.y');
+  S.wipeDown=wipe('1.-uv.y');
+  S.inkSpread=`${common}
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      vec2 p=(uv-.5)*vec2(ratio,1.);
+      float n=length(p)*1.2+(lqFbm(uv*vec2(ratio,1.)*4.)-.5)*.7;
+      float t=progress*1.75-.2;
+      float reveal=1.-smoothstep(t-.02,t+.02,n);
+      float rim=smoothstep(.09,0.,abs(n-t))*(1.-progress);
+      vec4 c=mix(getFromColor(uv),getToColor(uv),reveal);
+      return vec4(mix(c.rgb,vec3(.05,.05,.09),rim*.85),max(c.a,rim));
+    }`;
+  S.filmBurn=`${common}
+    vec4 transition(vec2 uv){
+      if(progress<=0.||progress>=1.)return lqEnds(uv);
+      vec2 q=uv*vec2(ratio,1.);
+      float n=lqFbm(q*2.5+vec2(0.,progress*.6))*.75+(1.-uv.y)*.15+uv.x*.15;
+      float t=progress*1.25-.12;
+      float reveal=1.-smoothstep(t-.015,t+.015,1.-n);
+      float burn=smoothstep(.16,0.,abs((1.-n)-t));
+      vec4 c=mix(getFromColor(uv),getToColor(uv),reveal);
+      vec3 fire=mix(vec3(1.,.35,.08),vec3(1.,.9,.6),burn*burn);
+      float glow=burn*(1.-smoothstep(.85,1.,progress));
+      return vec4(mix(c.rgb,fire,glow),max(c.a,glow));
+    }`;
   // Original LQTAC luminance mask transition. Black and white endpoints are exact.
   window.LQTACTransitionShaders.lumaMask=`
     uniform sampler2D maskTexture;uniform float maskSoftness;uniform bool maskInvert;

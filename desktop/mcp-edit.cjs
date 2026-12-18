@@ -29,7 +29,7 @@ async function edit(project,operations,probe){
   }else if(o.op==='removeClip'){const members=group(clip(o.ref),o.includeGroup!==false);for(const t of p.tracks)t.clips=t.clips.filter(c=>!members.includes(c));}
   else if(o.op==='removeTrack'){track(o.trackId);p.tracks=p.tracks.filter(t=>t.id!==o.trackId);}
   else if(o.op==='reorderTrack'){const t=track(o.trackId);p.tracks=p.tracks.filter(x=>x!==t);p.tracks.splice(Math.min(o.index??0,p.tracks.length),0,t);}
-  else if(o.op==='updateTrack'){const patch=o.patch||{};if(Object.keys(patch).some(k=>!['name','gain','pan','mute','solo'].includes(k)))throw Error('Propiedad de pista no admitida');Object.assign(track(o.trackId),patch);}
+  else if(o.op==='updateTrack'){const patch=o.patch||{};if(Object.keys(patch).some(k=>!['name','gain','pan','mute','solo','duck'].includes(k)))throw Error('Propiedad de pista no admitida');const tr=track(o.trackId);if(patch.duck!==undefined&&patch.duck!==null)require('../dist/assets/audio-ducking.js').validate(patch.duck,tr.id,p.tracks);Object.assign(tr,patch);if(patch.duck===null)delete tr.duck;}
   else if(o.op==='envelope'){const t=track(o.trackId);if(t.kind==='subtitle')throw Error('Subtítulos sin envolvente');t.envelope=o.points||[];t.envelopeVisible=true;}
   else if(o.op==='subtitle'){const t=track(o.trackId);if(t.kind!=='subtitle')throw Error('Selecciona una pista de subtítulos');t.clips.push({kind:'subtitle',filePath:'',name:o.text,subtitleText:o.text,subtitleStyle:o.style||{},startSeconds:o.start??0,durationSeconds:o.duration??3});}
   else if(o.op==='title'){const t=track(o.trackId);if(t.kind!=='video')throw Error('Los títulos requieren una pista de vídeo');

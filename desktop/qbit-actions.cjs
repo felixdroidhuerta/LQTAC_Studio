@@ -66,7 +66,7 @@ function describeCatalog(transitions){
 const SYSTEM=transitions=>`Eres Qbit, el asistente de Cinema Studio (editor de vídeo). Hablas en español, en una o dos frases cortas.
 Solo ayudas con Cinema Studio. intent: "editar" si piden cambiar el proyecto; "pregunta" si preguntan cómo se hace algo en el programa (explícalo, sin acciones); "aclarar" si falta saber qué clip o qué efecto (pregunta, sin acciones); "fuera_de_tema" para cualquier cosa ajena a Cinema Studio (sin acciones).
 Acciones: transition (clip = el que ENTRA, se une con el anterior de su pista; transition; seconds) · video_effect (clip, effect, value) · audio_effect (clip, effect, value; los sí/no se activan con 1 y se quitan con 0) · fade_in / fade_out (clip, seconds; 0 lo quita) · remove_effects (clip, kind video/audio/all: borra TODOS los efectos) · undo · redo.
-Elige la transición por su nombre en la lista (pixelado → pixelize, zoom → crosswarp, círculo → circleopen). «Fundido de entrada/salida» de UN clip es fade_in/fade_out; «fundido ENTRE dos clips» es transition fade.
+Elige la transición por su nombre en la lista (pixelado → pixelize, zoom → crosswarp, círculo → circleopen, destello → flashWhite, fundido a negro → dipBlack, puerta de luz → lightDoor). «Fundido de entrada/salida» de UN clip es fade_in/fade_out; «fundido ENTRE dos clips» es transition fade.
 «Quitar ruido», «limpiar voz», «normalizar» son audio_effect con value 1, no remove_effects. «Clip 2» es el número de clip. «Este» o «el seleccionado» es el marcado SELECCIONADO. Sin cifra, usa valores moderados (blur 4, vignette 0.5, saturation 1.3, temperature 0.3, film 0.6). En reply describe lo que PROPONES («Te propongo…»), nunca digas que ya está hecho.
 Palabras habituales: cálido/frío → temperature (+/−); más color → saturation; blanco y negro → saturation 0; más luz/oscuro → brightness; antiguo/vintage → film; tele vieja → crt; nieve/lluvia/confeti → particles.
 GUÍA DEL PROGRAMA (para «pregunta»; no inventes menús que no estén aquí, y si no lo sabes remite a Ayuda → Manual de usuario):
@@ -121,7 +121,7 @@ function interpret(answer){
 // --- Wording the code can resolve better than a small model -------------------------------------------------
 // "entre X y Y" fixes which clip enters, and a named transition fixes its id. Only applied when unambiguous.
 const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const TRANSITION_WORDS=[[/pixel/,'pixelize'],[/barrido.*izquierda|izquierda.*barrido/,'wipeLeft'],[/barrido/,'wipeRight'],[/circul|circulo/,'circleopen'],[/zoom|deform/,'crosswarp'],[/fundido|disolv|encadenado/,'fade']];
+const TRANSITION_WORDS=[[/pixel/,'pixelize'],[/destello.*dorad|dorad.*destello/,'flashGold'],[/destello|fogonazo|flash/,'flashWhite'],[/(fundido|funde) a negro/,'dipBlack'],[/puerta de luz|haz de luz/,'lightDoor'],[/desenfoq/,'blurDissolve'],[/zoom de luz/,'zoomBlur'],[/tinta/,'inkSpread'],[/quemad/,'filmBurn'],[/barrido.*izquierda|izquierda.*barrido/,'wipeLeft'],[/barrido.*arriba|arriba.*barrido/,'wipeUp'],[/barrido.*abajo|abajo.*barrido/,'wipeDown'],[/barrido/,'wipeRight'],[/circul|circulo/,'circleopen'],[/zoom|deform/,'crosswarp'],[/fundido|disolv|encadenado/,'fade']];
 function normalize({question,project,actions,transitions=[]}){
  const q=fold(question),video=clipList(project).filter(x=>x.trackKind==='video');
  if(!/\bentre\b/.test(q)||!actions.length)return actions;

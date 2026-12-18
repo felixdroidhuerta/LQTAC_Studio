@@ -10,7 +10,7 @@
         uniform float clock,${LQTACEffects.creative.flatMap(e=>e[2].map(f=>f[0])).join(',')};
         float noise(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
         vec3 highlights(vec2 p,float threshold){vec4 s=texture2D(image,clamp(p,0.,1.));float y=dot(s.rgb,vec3(.2126,.7152,.0722));return s.rgb*s.a*smoothstep(threshold,min(1.,threshold+.15)+.001,y);}
-        vec3 halo(vec2 p,float radius,float threshold){vec2 d=pixel*radius;return (highlights(p,threshold)*2.+highlights(p+vec2(d.x,0.),threshold)+highlights(p-vec2(d.x,0.),threshold)+highlights(p+vec2(0.,d.y),threshold)+highlights(p-vec2(0.,d.y),threshold)+highlights(p+d*.7,threshold)+highlights(p-d*.7,threshold)+highlights(p+d*vec2(.7,-.7),threshold)+highlights(p+d*vec2(-.7,.7),threshold))/10.;}
+        vec3 halo(vec2 p,float radius,float threshold){float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);vec3 sum=highlights(p,threshold)*.12;float total=.12;for(int ring=0;ring<6;ring++){float rr=(float(ring)+.35+.6*fract(j*7.13+float(ring)*.618))/6.,w=exp(-rr*rr*2.5),a0=j*6.2831853+float(ring)*2.39996;for(int k=0;k<8;k++){float a=a0+float(k)*.7853982;sum+=highlights(p+pixel*radius*rr*vec2(cos(a),sin(a)),threshold)*w;total+=w;}}return sum/total*1.25;}
         // Pack 1 · particles, light and distortion helpers (all procedural, deterministic in time).
         vec2 hash2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
         vec3 hue(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}

@@ -1,5 +1,24 @@
 # LQTAC Studio — guía de desarrollo y continuidad
 
+## 0.29.0 · transiciones, rótulos y audio · 18/12/2026
+
+- **Transiciones** (`dist/assets/transitions.js`): las nuevas se registran en `window.LQTACTransitionShaders` junto a `lumaMask`. Comparten `common` (`lqHash`, `lqNoise`, `lqFbm`, `lqEnds`). Cada una devuelve `lqEnds` en 0 y 1. Cuidado: `half` es palabra reservada en GLSL ES.
+- **Capas:** en `renderTimelineAt`, el lienzo de transición toma `(toVideo.workCanvas||toVideo).style.zIndex`. Los generadores ponen el zIndex en su `workCanvas`, no en el lienzo `media`, y antes la transición quedaba con zIndex vacío (debajo de todo, también al exportar, que ordena por zIndex).
+- **Rótulos:**
+  - `title-motion.js` añade `sx`/`sy` al estado (escala por eje), combinados por producto. `decorate` escala por `st.scale*sx`, `st.scale*sy`.
+  - Efectos nuevos: `expandX`, `expandY`, `zoomOut` y `flicker` (determinista).
+  - `feather` en imágenes: lo valida `generator-model.js` (solo `type:'image'`, 0–0,5). `featheredImage` (generators.js) crea un lienzo de hasta 2048 px con máscara desenfocada `destination-in`, con caché por imagen y cantidad (4 como máximo).
+  - `lqApply` conserva `asset` y `feather` en las imágenes.
+- **Glow/Bloom** (`effects-video.js`): `halo()` usa 6 anillos × 8 muestras, peso `exp(-2,5 r²)`, giro y radio con ruido por `gl_FragCoord`, y normaliza ×1,25.
+- **Atenuación** (`dist/assets/audio-ducking.js`, UMD):
+  - Modelo: `validate`, `gainAt`, `expression`. Lo usan `project-io.cjs`, `mcp-edit.cjs` y `render-engine.cjs`; este último añade la expresión al `aeval` de cada clip, con `t` = tiempo del clip + inicio.
+  - La parte de página define `window.lqtacDuckGain` (aplicado en `applyAudioWork`), el botón del menú de pista y el diálogo `#duckDialog`.
+  - `projectSnapshot`/`restoreProject` serializan `track.dataset.duck`.
+- **Volumen final:**
+  - `startRender({loudness})` acepta −14, −16 o −23. Añade `loudnorm=I:TP=-1.5:LRA=11,aresample=48000,atrim=end=duración` tras el recorte del rango.
+  - La opción llega desde `#renderLoudness` y desde `cinema_render.loudness` (mcp-tools → mcp-bridge → mcp-controls).
+- **Pruebas:** `node` no basta para las de Electron. El `electron.exe` del portable arranca siempre su `resources/app`: para ejecutar `verify-*.cjs`, usa un Electron sin `resources/app`, por ejemplo una copia del runtime del portable con solo `default_app.asar`.
+
 ## Efectos especiales (packs 1–3) · 12/11/2026
 
 **Registro.**

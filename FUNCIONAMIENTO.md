@@ -1,6 +1,52 @@
 # LQTAC Studio — Funcionamiento y validación
 
-Última actualización: 21 de noviembre de 2026.
+Última actualización: 18 de diciembre de 2026.
+
+## Transiciones, rótulos y audio · 18/12/2026 (0.29.0)
+
+**Transiciones nuevas** (panel Transiciones; todas propias, sin sombreados externos, y exactas al principio y al final):
+
+| Transición | Qué hace |
+|---|---|
+| Destello blanco / Destello dorado | Un fogonazo tapa el corte; el cambio ocurre en el punto más brillante |
+| Fundido a negro | Apaga a negro y vuelve con el siguiente clip |
+| Puerta de luz | Un haz vertical se enciende en el centro y se abre como una puerta |
+| Desenfoque | Los dos clips se desenfocan mientras se mezclan |
+| Zoom de luz | Acercamiento con estela radial y un destello suave |
+| Barrido arriba / abajo | Barrido vertical con borde suave |
+| Mancha de tinta | Una mancha irregular se extiende desde el centro |
+| Película quemada | Una quemadura cálida de celuloide abre paso al siguiente clip |
+
+- **Corrección:** cuando el clip que entra es un rótulo o un gráfico generado, la transición se dibujaba por debajo de las pistas inferiores y parecía vacía. Ahora toma la capa del rótulo y se ve encima, en la vista previa y en la exportación.
+- Qbit reconoce «destello», «fundido a negro», «puerta de luz», «desenfoque», «tinta», «quemada» y «barrido arriba/abajo».
+
+**Rótulos:**
+- Efectos de entrada y salida nuevos: **Abrir en horizontal** (crece desde el centro a lo ancho; sirve para un haz de luz o una línea que se abre), **Abrir en vertical**, **Alejar (desde cerca)** y **Parpadeo de luz**.
+- **Bordes suaves (imágenes, %)** en la pestaña Estilo: la imagen se desvanece hacia sus bordes (0–50 % del lado corto). Se guarda como `feather` (0–0,5) y solo vale para imágenes.
+- El relleno en degradado y el brillo en textos y formas ya existían (Estilo → Degradado / Brillo).
+- **Corrección:** cambiar los efectos de una imagen en el editor de títulos ya no la convierte en un rectángulo vacío al guardar.
+
+**FX de vídeo:** Glow y Bloom usaban 8 muestras justo en el borde del radio y, sobre textos nítidos, pintaban 8 copias desplazadas. Ahora muestrean en 6 anillos con pesos gaussianos y giro aleatorio por píxel: el halo cae de forma suave y sin copias.
+
+**Audio:**
+- **Atenuación automática** (clic derecho en el nombre de una pista de audio → «Atenuar bajo otra pista…»): la pista baja los dB indicados mientras la pista guía (la voz) tiene eventos, con bajada previa y recuperación posterior. Sigue a los eventos y no a la señal, por lo que la vista previa y la exportación coinciden exactamente. Se guarda en la pista como `duck: {source, amount, attack, release}` y entra en el historial (Ctrl+Z).
+- **Volumen final** al renderizar: Sin cambios, −14 LUFS (redes y YouTube), −16 LUFS (podcast) o −23 LUFS (emisión). Usa `loudnorm` de FFmpeg en una pasada sobre la mezcla completa, con pico verdadero −1,5 dBTP; también en `cinema_render` (parámetro `loudness`) y en `updateTrack` (`duck`) del MCP.
+
+**Validación** (`verify-effects-029.cjs`, Electron):
+- las 10 transiciones devuelven el clip de origen a 0 y el de destino a 1;
+- un destello entre dos rótulos cubre la pista roja inferior;
+- el halo decrece sin picos aislados;
+- en una exportación WAV, la música baja 12,0 dB bajo la voz y se mantiene igual fuera de ella;
+- con −14 LUFS el archivo medido con ebur128 da −14,0 LUFS con la misma duración;
+- se rechazan una pista que se atenúa a sí misma, `feather` en un rectángulo y volúmenes no admitidos.
+
+Siguen pasando `verify-titles`, `verify-project`, `verify-effects`, `verify-work`, `verify-packs`, `verify-mcp` y `verify-qbit`. `verify-vfx-pack1` («flare point picker») y `verify-generators-live` («live audio is silent») fallan igual en la 0.28.0 sin cambios.
+
+**Límites:**
+- La atenuación usa la presencia de eventos en la pista guía, no la detección de voz: un silencio dentro de un clip de voz no sube la música.
+- La normalización es de una pasada: queda a ±0,5 LU del objetivo en mezclas normales y no se aplica a la vista previa.
+- No se añadieron todavía: zoom automático hacia el cursor en grabaciones de pantalla, cambio de frase sin solape en un mismo faldón, sonidos automáticos en transiciones ni diccionario de pronunciación (Voice Studio).
+
 
 ## Asistente Qbit · 21/11/2026 (0.26.0, módulo opcional)
 

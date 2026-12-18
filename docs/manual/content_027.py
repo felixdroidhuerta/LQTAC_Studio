@@ -87,8 +87,14 @@ DIAGRAMAS = dict(title='Diagramas animados y vídeo vertical', section='TEXTO', 
 ('Paso a paso', 'Cada objeto entra con su retraso (Efectos): caja con Escalar, texto con Subir por palabra, flecha con Dibujar el trazo. Los contadores («modelos · 382.781») y los trazos libres los crea un asistente por MCP.'),
 ('Montaje automático', 'Por MCP, un asistente transcribe la voz con tiempos por palabra, coloca cada diagrama cuando se nombra y baja la cámara a la mitad inferior. Ver MCP.md.')])
 
+NOVEDADES029 = dict(title='Transiciones nuevas, atenuación y volumen final', section='TEXTO', lead='Novedad de la 0.29: diez transiciones más, rótulos que se abren desde el centro, música que baja sola bajo la voz y volumen final normalizado.', blocks=[
+('Diez transiciones más', 'Destello blanco y dorado, fundido a negro, puerta de luz, desenfoque, zoom de luz, barridos arriba y abajo, mancha de tinta y película quemada. Funcionan también cuando el clip que entra es un rótulo.'),
+('Rótulos que se abren', 'En Efectos de un objeto: Abrir en horizontal (crece desde el centro a lo ancho; con un rectángulo claro y Brillo da un haz de luz), Abrir en vertical, Alejar y Parpadeo de luz. En Estilo, Bordes suaves difumina los bordes de una imagen.'),
+('Bajar la música bajo la voz', 'Clic derecho en el nombre de la pista de música > Atenuar bajo otra pista…. Elige la pista de voz y cuántos dB baja; la música baja un poco antes de cada clip de voz y sube después.'),
+('Volumen final', 'En Renderizar, Volumen final deja el archivo a −14 LUFS (redes y YouTube), −16 (podcast) o −23 (emisión de TV).')])
+
 def add(pages):
     after(pages, 'FX de audio con escucha', PRESETS, ESPECIALES, SEGUIMIENTO, CROMA, AUDIO)
     after(pages, 'PAN: encuadrar y mover la cámara', TRAYECTORIA, TRAYECTORIA2)
-    after(pages, 'Animar títulos y elegir fuentes', TITULOS, CAPAS, DIAGRAMAS)
+    after(pages, 'Animar títulos y elegir fuentes', TITULOS, CAPAS, DIAGRAMAS, NOVEDADES029)
     before(pages, 'Atajos de uso frecuente', PREFS, TEMA, PAQUETES, QBIT, MCP)

@@ -14,6 +14,7 @@ const presets = {
   flac:{label:'Audio FLAC · sin pérdida',args:['-c:a','flac']},
   m4a:{label:'Audio M4A · AAC 256 kb/s',args:['-c:a','aac','-b:a','256k']}
 };
+const ducking=require('../dist/assets/audio-ducking.js');
 function ffmpegPath() {
   const bundled=path.join(__dirname,'codecs','ffmpeg.exe');
   if(fs.existsSync(bundled)) return bundled;
@@ -58,8 +59,9 @@ async function hasAudio(filePath) {
   try {await promisify(execFile)(ffmpegPath(),['-hide_banner','-i',filePath],{windowsHide:true,maxBuffer:1024*1024});return false;}
   catch(error) {return /Stream .*Audio:/.test(error.stderr||'');}
 }
-async function startRender({project,profile,width=1280,height=720,fps=24,output,effectsDirectory,range=project.renderRange},progress=()=>{}) {
+async function startRender({project,profile,width=1280,height=720,fps=24,output,effectsDirectory,range=project.renderRange,loudness},progress=()=>{}) {
   validateProject(project);
+  if(loudness!==undefined&&loudness!==null&&![-14,-16,-23].includes(loudness)) throw new Error('Volumen final no válido: usa -14, -16 o -23 LUFS.');
   const preset=presets[profile];
   if(!preset || ![10,15,24,25,30].includes(fps) || ![[640,360],[1280,720],[1920,1080],[360,640],[720,1280],[1080,1920],[1080,1350],[1080,1080],[1440,1080],[1080,1440]].some(([w,h])=>w===width&&h===height)) throw new Error('Formato de exportación no válido.');
   const clips=project.tracks.flatMap(t=>t.clips);
@@ -88,6 +90,8 @@ async function startRender({project,profile,width=1280,height=720,fps=24,output,
     args.push('-i',clip.filePath);
     let gain=envelopeExpression(track.envelope).replace(/\bt\b/g,`(t+${number(clip.startSeconds)})`);
     gain+=`*${number((track.gain??1)*(clip.gain??1))}`;
+    // Automatic ducking under a guide track (same curve as the preview, see audio-ducking.js).
+    if(track.duck){const guide=project.tracks.find(t=>t.id===track.duck.source);if(guide){const spans=guide.clips.filter(c=>!c.mute&&c.kind==='audio').map(c=>({start:c.startSeconds,end:c.startSeconds+c.durationSeconds}));const duck=ducking.expression(track.duck,spans,`(t+${number(clip.startSeconds)})`,clip.startSeconds,clip.startSeconds+clip.durationSeconds);if(duck!=='1')gain+=`*${duck}`;}}
     if(clip.fadeInSeconds>0)gain+=`*(${curveExpression(clip.fadeInCurve,clip.vegasCurves,`t/${number(clip.fadeInSeconds)}`)})`;
     if(clip.fadeOutSeconds>0)gain+=`*(1-(${curveExpression(clip.fadeOutCurve,clip.vegasCurves,`(t-${number(clip.durationSeconds-clip.fadeOutSeconds)})/${number(clip.fadeOutSeconds)}`)}))`;
     for(const peer of track.clips.filter(c=>clip.autoCrossfade!==false&&c!==clip&&!c.mute&&c.kind==='audio')) {
@@ -104,7 +108,7 @@ async function startRender({project,profile,width=1280,height=720,fps=24,output,
   }
   if(labels.length) filters.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0,apad${project.compatibility?'':',alimiter=limit=0.98:level=false'}[aout]`);
   else if(!preset.silent){args.push('-f','lavfi','-i','anullsrc=r=48000:cl=stereo');filters.push(`[${input}:a]anull[aout]`);}
-  if(!preset.silent){for(let i=0;i<filters.length;i++)filters[i]=filters[i].replace(/\[aout\]$/, '[amixed]');filters.push(`[amixed]atrim=start=${number(bounds.start)}:end=${number(bounds.end)},asetpts=PTS-STARTPTS[aout]`);}
+  if(!preset.silent){for(let i=0;i<filters.length;i++)filters[i]=filters[i].replace(/\[aout\]$/, '[amixed]');filters.push(`[amixed]atrim=start=${number(bounds.start)}:end=${number(bounds.end)},asetpts=PTS-STARTPTS${Number.isFinite(loudness)?`,loudnorm=I=${loudness}:TP=-1.5:LRA=11,aresample=48000,atrim=end=${number(bounds.duration)}`:''}[aout]`);}
   if(profile==='gif')filters.push('[0:v]split[gifframes][gifcolors];[gifcolors]palettegen=stats_mode=single[palette];[gifframes][palette]paletteuse=new=1:dither=sierra2_4a[gifout]');
   const filterFile=temporary+'.filters.txt';await fs.promises.writeFile(filterFile,filters.join(';'),'utf8');args.push('-filter_complex_script',filterFile);
   if(preset.video) args.push('-map',profile==='gif'?'[gifout]':'0:v');

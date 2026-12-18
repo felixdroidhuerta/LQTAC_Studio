@@ -103,7 +103,7 @@ function createBridge({directory,getWindow,isBusy=()=>false,setProjectPath=()=>{
    const p=structuredClone(old);p.tracks.push({id:'sub-'+crypto.randomUUID(),kind:'subtitle',name:a.name||path.basename(file),envelope:[],clips:subtitleClips(cues)});return apply(p,old);
   }
   if(name==='cinema_render'){
-   const output=await destination(a.path,a.overwrite,a.profile),options={profile:a.profile,width:a.width||1280,height:a.height||720,fps:a.fps||24,output};
+   const output=await destination(a.path,a.overwrite,a.profile),options={profile:a.profile,width:a.width||1280,height:a.height||720,fps:a.fps||24,output,...(a.loudness!==undefined?{loudness:a.loudness}:{})};
    const ticket=authorizeRender(options);return startJob('render',()=>evaluate('render',{...options,ticket}));
   }
   if(name==='cinema_transcribe'){

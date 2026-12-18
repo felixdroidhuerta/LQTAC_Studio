@@ -24,11 +24,11 @@
    finally{exporting=false;exportSize=null;$('.workspace').inert=false;await renderTimelineAt(previous);}
   },
   async cancel(){cancelExport=true;await window.lqtacDesktop.renderCancel();return true;},
-  async render({profile,width,height,fps,output,ticket}){
+  async render({profile,width,height,fps,output,ticket,loudness}){
    assertIdle();await demoReady;stopTimelinePlayback();const previous=timelineTime;exporting=true;cancelExport=false;exportSize={width,height};$('.workspace').inert=true;
    $('#renderProgress').value=0;$('#renderStatus').textContent='Render MCP · preparando…';
    try{
-    await LQTACAiMatte.prepareForProject();if(cancelExport)throw Error('Render MCP cancelado');const result=await window.lqtacDesktop.renderStart({project:projectSnapshot(),profile,width,height,fps,automationTicket:ticket,output});
+    await LQTACAiMatte.prepareForProject();if(cancelExport)throw Error('Render MCP cancelado');const result=await window.lqtacDesktop.renderStart({project:projectSnapshot(),profile,width,height,fps,loudness,automationTicket:ticket,output});
     if(cancelExport)throw Error('Render MCP cancelado');
     if(result.canceled)throw Error('Render MCP cancelado');
     if(result.video){const frames=Math.ceil(result.duration*fps);for(let i=0;i<frames;i++){if(cancelExport)throw Error('Render MCP cancelado');const t=(result.startSeconds||0)+i/fps;await LQTACAiMatte.prepareFrame(t);await window.lqtacDesktop.renderFrame(await captureProjectFrame(t,width,height));$('#renderProgress').value=(i+1)/frames;$('#renderStatus').textContent='Render MCP · '+Math.round((i+1)/frames*100)+' %';}}

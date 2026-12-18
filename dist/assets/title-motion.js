@@ -13,14 +13,14 @@
   };
   const easingNames=Object.keys(easings);
   const easingLabels={linear:'Lineal',smooth:'Suave',out:'Frenada (sale rápido)',in:'Acelerada (entra lenta)',back:'Con rebase',bounce:'Rebote',elastic:'Elástica'};
-  const effects=['none','fade','rise','drop','slideLeft','slideRight','scale','blur','spin','wipe','typewriter','draw'];
-  const effectLabels={none:'Ninguna',fade:'Fundido',rise:'Subir',drop:'Caer',slideLeft:'Desde la izquierda',slideRight:'Desde la derecha',scale:'Escalar (pop)',blur:'Desenfoque',spin:'Girar',wipe:'Barrido (revelar)',typewriter:'Máquina de escribir',draw:'Dibujar el trazo (formas)'};
+  const effects=['none','fade','rise','drop','slideLeft','slideRight','scale','blur','spin','wipe','typewriter','draw','expandX','expandY','zoomOut','flicker'];
+  const effectLabels={none:'Ninguna',fade:'Fundido',rise:'Subir',drop:'Caer',slideLeft:'Desde la izquierda',slideRight:'Desde la derecha',scale:'Escalar (pop)',blur:'Desenfoque',spin:'Girar',wipe:'Barrido (revelar)',typewriter:'Máquina de escribir',draw:'Dibujar el trazo (formas)',expandX:'Abrir en horizontal',expandY:'Abrir en vertical',zoomOut:'Alejar (desde cerca)',flicker:'Parpadeo de luz'};
   const units=['letter','word','line','object'],unitLabels={letter:'Letra a letra',word:'Palabra a palabra',line:'Línea a línea',object:'Objeto completo'};
   const loops=['none','wave','pulse','shake'],loopLabels={none:'Ninguno',wave:'Ola',pulse:'Latido',shake:'Temblor'};
   const ease=(name,t)=>(easings[name]||easings.smooth)(clamp(t));
   // Appearance for an effect at progress e (0 = hidden, 1 = in place). size = font size (or object height) in px.
   function look(effect,e,size){
-    const s={alpha:1,dx:0,dy:0,scale:1,rotate:0,blur:0,reveal:1,draw:1};const k=1-e;
+    const s={alpha:1,dx:0,dy:0,scale:1,sx:1,sy:1,rotate:0,blur:0,reveal:1,draw:1};const k=1-e;
     switch(effect){
       case 'fade':s.alpha=e;break;
       case 'rise':s.alpha=clamp(e*1.5);s.dy=k*size*.8;break;
@@ -33,16 +33,21 @@
       case 'wipe':s.reveal=clamp(e);break;
       case 'typewriter':s.alpha=e>0?1:0;break;
       case 'draw':s.draw=clamp(e);break;
+      case 'expandX':s.alpha=clamp(e*4);s.sx=Math.max(0,e);break;
+      case 'expandY':s.alpha=clamp(e*4);s.sy=Math.max(0,e);break;
+      case 'zoomOut':s.alpha=clamp(e*1.4);s.scale=1+k*.6;break;
+      // Deterministic flicker: on/off bursts that settle to fully lit.
+      case 'flicker':{const n=Math.floor(e*9),on=e>=1||((n*7919)%5!==1&&(n*104729)%7!==3);s.alpha=on?clamp(.25+e*.9):clamp(e*.25);break;}
     }
     return s;
   }
-  function combine(a,b){return {alpha:a.alpha*b.alpha,dx:a.dx+b.dx,dy:a.dy+b.dy,scale:a.scale*b.scale,rotate:a.rotate+b.rotate,blur:a.blur+b.blur,reveal:Math.min(a.reveal,b.reveal),draw:Math.min(a.draw??1,b.draw??1)};}
+  function combine(a,b){return {alpha:a.alpha*b.alpha,dx:a.dx+b.dx,dy:a.dy+b.dy,scale:a.scale*b.scale,sx:(a.sx??1)*(b.sx??1),sy:(a.sy??1)*(b.sy??1),rotate:a.rotate+b.rotate,blur:a.blur+b.blur,reveal:Math.min(a.reveal,b.reveal),draw:Math.min(a.draw??1,b.draw??1)};}
   // Time the whole entrance takes (last unit finished).
   const span=(phase,count)=>phase?(phase.delay||0)+phase.duration+Math.max(0,count-1)*phase.stagger:0;
   // State of unit `index` of `count` at time t. anim = {in,out,loop}; each phase {effect,by,duration,stagger,delay,easing}.
   // The exit finishes at out.end (seconds) when given, otherwise at the end of the title.
   function unitState(anim,index,count,t,total,size){
-    let s={alpha:1,dx:0,dy:0,scale:1,rotate:0,blur:0,reveal:1,draw:1};if(!anim)return s;
+    let s={alpha:1,dx:0,dy:0,scale:1,sx:1,sy:1,rotate:0,blur:0,reveal:1,draw:1};if(!anim)return s;
     const p=anim.in;if(p&&p.effect!=='none'){const raw=(t-(p.delay||0)-index*p.stagger)/p.duration;const e=p.effect==='typewriter'?(raw>=0?1:0):ease(p.easing,raw);s=combine(s,look(p.effect,raw<0&&p.effect!=='typewriter'?0:e,size));}
     const o=anim.out;if(o&&o.effect!=='none'){const start=(o.end??total)-span(o,count);const raw=(t-start-index*o.stagger)/o.duration;if(raw>0){const e=o.effect==='typewriter'?(raw>=1?0:1):1-ease(o.easing,raw);s=combine(s,look(o.effect,e,size));}}
     const l=anim.loop;if(l&&l.effect!=='none'){const w=2*Math.PI*l.speed*t-index*.6,a=l.amount;

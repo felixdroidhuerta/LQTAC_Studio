@@ -1,4 +1,4 @@
-# Cinema Studio by LQTAC 0.28.0 - Manual de usuario
+# Cinema Studio by LQTAC 0.29.0 - Manual de usuario
 
 Actualizado: 22 de noviembre de 2026.
 Capturas reales con medios de demostración.
@@ -598,6 +598,40 @@ Cada objeto entra con su retraso (Efectos): caja con Escalar, texto con Subir po
 ### Montaje automático
 
 Por MCP, un asistente transcribe la voz con tiempos por palabra, coloca cada diagrama cuando se nombra y baja la cámara a la mitad inferior. Ver MCP.md.
+
+## Transiciones nuevas, atenuación y volumen final
+
+Novedad de la 0.29.
+
+### Diez transiciones más
+
+En Transiciones hay ahora:
+- **Destello blanco** y **Destello dorado:** un fogonazo tapa el corte.
+- **Fundido a negro.**
+- **Puerta de luz:** un haz vertical que se abre.
+- **Desenfoque** y **Zoom de luz.**
+- **Barrido arriba** y **Barrido abajo.**
+- **Mancha de tinta** y **Película quemada.**
+
+Funcionan también cuando el clip que entra es un rótulo.
+
+### Rótulos que se abren
+
+En Efectos de un objeto del título:
+- **Abrir en horizontal:** crece desde el centro a lo ancho. Con un rectángulo claro y Brillo, da un haz de luz que se abre.
+- **Abrir en vertical.**
+- **Alejar (desde cerca).**
+- **Parpadeo de luz.**
+
+En Estilo, **Bordes suaves** difumina los bordes de una imagen.
+
+### Bajar la música bajo la voz
+
+Clic derecho en el nombre de la pista de música, «Atenuar bajo otra pista…». Elige la pista de voz y cuántos dB baja. La música baja un poco antes de cada clip de voz y sube después.
+
+### Volumen final
+
+En Renderizar, Volumen final deja el archivo a −14 LUFS (redes y YouTube), −16 (podcast) o −23 (emisión de TV).
 
 ## Subtítulos automáticos y edición
 

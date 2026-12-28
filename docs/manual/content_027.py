@@ -87,6 +87,12 @@ DIAGRAMAS = dict(title='Diagramas animados y vídeo vertical', section='TEXTO', 
 ('Paso a paso', 'Cada objeto entra con su retraso (Efectos): caja con Escalar, texto con Subir por palabra, flecha con Dibujar el trazo. Los contadores («modelos · 382.781») y los trazos libres los crea un asistente por MCP.'),
 ('Montaje automático', 'Por MCP, un asistente transcribe la voz con tiempos por palabra, coloca cada diagrama cuando se nombra y baja la cámara a la mitad inferior. Ver MCP.md.')])
 
+SONIDOS030 = dict(title='Generador de sonidos y música', section='AUDIO', lead='Novedad de la 0.30: crea efectos de sonido y música originales sin salir del programa.', blocks=[
+('Elegir y ajustar', 'Abre Insertar > Generar medios > Generador de sonidos y música…. Busca un sonido de la lista (barridos, golpes, clics, campanas, láseres, ambientes o música), pulsa Escuchar y mueve los ajustes. Otra variación da un sonido distinto con el mismo carácter. Mis sonidos guarda los tuyos para otros proyectos.'),
+('Colocarlo en el montaje', 'Insertar en el montaje lo pone en la pista Sonidos o en la que elijas. Con El punto fuerte cae en la posición, la cima de un barrido o el final de una subida coincide con el corte. La duración se puede ajustar al tramo marcado, a la selección o a todo el montaje.'),
+('Cambiarlo después', 'Clic derecho en el clip > Editar sonido generado…. Cambia los ajustes y se sustituye en su sitio; Ctrl+Z lo deshace. Los archivos WAV quedan en la carpeta Sonidos, junto al proyecto.'),
+('Límites', 'Los sonidos se crean por síntesis en tu equipo, sin Internet ni grabaciones de terceros. No genera voces ni canciones: la música sirve de fondo. Los paquetes instalados pueden añadir sonidos a la lista.')])
+
 NOVEDADES029 = dict(title='Transiciones nuevas, atenuación y volumen final', section='TEXTO', lead='Novedad de la 0.29: diez transiciones más, rótulos que se abren desde el centro, música que baja sola bajo la voz y volumen final normalizado.', blocks=[
 ('Diez transiciones más', 'Destello blanco y dorado, fundido a negro, puerta de luz, desenfoque, zoom de luz, barridos arriba y abajo, mancha de tinta y película quemada. Funcionan también cuando el clip que entra es un rótulo.'),
 ('Rótulos que se abren', 'En Efectos de un objeto: Abrir en horizontal (crece desde el centro a lo ancho; con un rectángulo claro y Brillo da un haz de luz), Abrir en vertical, Alejar y Parpadeo de luz. En Estilo, Bordes suaves difumina los bordes de una imagen.'),
@@ -96,5 +102,5 @@ NOVEDADES029 = dict(title='Transiciones nuevas, atenuación y volumen final', se
 def add(pages):
     after(pages, 'FX de audio con escucha', PRESETS, ESPECIALES, SEGUIMIENTO, CROMA, AUDIO)
     after(pages, 'PAN: encuadrar y mover la cámara', TRAYECTORIA, TRAYECTORIA2)
-    after(pages, 'Animar títulos y elegir fuentes', TITULOS, CAPAS, DIAGRAMAS, NOVEDADES029)
+    after(pages, 'Animar títulos y elegir fuentes', TITULOS, CAPAS, DIAGRAMAS, NOVEDADES029, SONIDOS030)
     before(pages, 'Atajos de uso frecuente', PREFS, TEMA, PAQUETES, QBIT, MCP)

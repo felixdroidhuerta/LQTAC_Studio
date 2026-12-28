@@ -36,6 +36,8 @@ En este equipo se registra además el servidor `cinema-studio` en la configuraci
 | `cinema_cancel` | Cancelar el trabajo MCP |
 | `cinema_history` | Deshacer / rehacer |
 | `cinema_effects` | Parámetros, rangos y transiciones disponibles |
+| `cinema_sounds` | Catálogo del generador de sonidos: tipos, ajustes, rangos y sonidos de fábrica, de paquetes y del usuario (0.30) |
+| `cinema_sound` | Generar un efecto o música en WAV e insertarlo alineado a un segundo del montaje (0.30) |
 | `cinema_subtitle_import` | SRT a una nueva pista de subtítulos |
 | `cinema_transcribe` | Transcripción offline de una pista de audio |
 | `cinema_transcript` | Frases y palabras con sus tiempos de la última transcripción; búsqueda de dónde se dice algo (0.28) |

@@ -1,6 +1,29 @@
 # LQTAC Studio — Funcionamiento y validación
 
-Última actualización: 18 de diciembre de 2026.
+Última actualización: 28 de diciembre de 2026.
+
+## Generador de sonidos y música · 28/12/2026 (0.30.0)
+
+**Insertar › Generar medios › Generador de sonidos y música…** crea efectos y música originales por síntesis, en el propio equipo y sin conexión.
+
+- **Contenido:** 22 tipos con sus ajustes y 64 sonidos de fábrica, agrupados y con buscador. La música tiene 8 estilos. El grupo **Ciencia ficción** trae láseres (disparo, ráfaga, cañón y rayo continuo), máquina del tiempo (aparece, desaparece y en marcha) y escáner de luz: son diseños propios, sin muestras ni nombres de series.
+- **Escucha:** onda, reproducción y «Escuchar al cambiar». **Otra variación** cambia el detalle y conserva el carácter; la misma receta suena siempre igual.
+- **Insertar en el montaje:** en la pista «Sonidos» (se crea si no existe) o en otra pista de audio. Con «El punto fuerte cae en la posición», la cima de un barrido o el final de una subida coincide con el cabezal. La duración se puede ajustar al tramo marcado, a la selección o al montaje.
+- **Otras salidas:** solo a la biblioteca, exportar WAV y **Mis sonidos** (se guardan para otros proyectos).
+- **Volver a editar:** clic derecho en el clip › **Editar sonido generado…**. El WAV lleva dentro su receta. El cambio se deshace con Ctrl+Z.
+- **Archivos:** WAV estéreo de 24 bits a 48 kHz en la carpeta `Sonidos` junto al proyecto, o en `Documentos/Cinema Studio/Sonidos` si aún no se ha guardado.
+- **Paquetes:** un `.lqpack` puede traer sonidos (recetas, no audio). Aparecen en el generador con el nombre del paquete. Exige `minAppVersion` 0.30.0 o superior.
+- **MCP:** `cinema_sounds` (catálogo) y `cinema_sound` (generar e insertar).
+
+**Validación:**
+- `verify-sounds.cjs` (Electron): los 64 sonidos se generan sin valores inválidos ni saturación, los bucles cierran sin salto, y se comprueban la ventana, la inserción alineada, la edición posterior con deshacer, Mis sonidos, el MCP y que el sonido está en el corte del audio exportado.
+- `verify-pack-format.cjs`: paquetes con sonidos, recetas inválidas y versión mínima.
+- `verify-i18n.cjs`: textos en los cinco idiomas.
+
+**Límites:**
+- Es síntesis: no imita grabaciones reales ni genera voz, y la música es de fondo, no una canción.
+- Los niveles y la forma se han medido; el gusto de cada sonido hay que juzgarlo escuchándolo.
+- No genera efectos visuales ni transiciones.
 
 ## Transiciones, rótulos y audio · 18/12/2026 (0.29.0)
 

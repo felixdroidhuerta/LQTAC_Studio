@@ -1,5 +1,17 @@
 # LQTAC Studio — guía de desarrollo y continuidad
 
+## 0.30.0 · generador de sonidos y música · 28/12/2026
+
+- **Modelo** (`dist/assets/sound-model.js`, UMD, sin dependencias): `types`, `presets`, `create`, `normalize`, `validate`, `render`, `anchor`, `encodeWav`, `readRecipe`. Lo usan la página, `sound-service.cjs`, `pack-format.cjs` y Pack Studio.
+  - Receta: `{version:1,type,name,duration,seed,loop,params}`. `validate` rechaza campos y ajustes desconocidos o fuera de rango. El resultado solo depende de la receta (azar con semilla): no uses `Math.random` ahí.
+  - Al cambiar cómo suena un tipo, cambian los sonidos de paquetes y proyectos que se vuelvan a generar. Para un cambio grande, añade un tipo nuevo.
+  - El WAV lleva la receta en un bloque `lqsn` después de `data`; otros programas lo ignoran.
+- **Interfaz:** `sound-panel.js` (`LQTACSoundPanel.mount`) es común a los dos programas y sintetiza en un Worker creado con Blob; necesita `worker-src blob:` en la CSP. `sound-controls.js` es la ventana de Cinema Studio (`#soundDialog`) y `CinemaAutomation.sounds`.
+- **Proceso principal:** `sound-service.cjs` sintetiza en un `worker_thread` y guarda Mis sonidos en `userData/presets/my-sounds.json`. IPC: `soundGenerate`, `soundExport`, `soundRecipe`, `soundsLoad`, `soundsSave`.
+- **Paquetes:** `content.sounds: [{id,name,recipe}]`. `pack-format.cjs` exporta `SOUNDS_VERSION`; Pack Studio lo usa para saber si las reglas admiten sonidos.
+- **Añadir un tipo:** entrada en `types` con sus parámetros, al menos un sonido de fábrica, y sus textos en `dist/assets/i18n/*.js` (`verify-i18n.cjs` avisa de los que falten).
+- **Portable:** `build-portable.ps1` ya copia `sound-service.cjs`. Antes de generar el 0.30.0 hay que construir el PDF del manual de esa versión.
+
 ## 0.29.0 · transiciones, rótulos y audio · 18/12/2026
 
 - **Transiciones** (`dist/assets/transitions.js`): las nuevas se registran en `window.LQTACTransitionShaders` junto a `lumaMask`. Comparten `common` (`lqHash`, `lqNoise`, `lqFbm`, `lqEnds`). Cada una devuelve `lqEnds` en 0 y 1. Cuidado: `half` es palabra reservada en GLSL ES.

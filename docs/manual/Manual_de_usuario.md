@@ -1,6 +1,6 @@
-# Cinema Studio by LQTAC 0.29.0 - Manual de usuario
+# Cinema Studio by LQTAC 0.30.0 - Manual de usuario
 
-Actualizado: 22 de noviembre de 2026.
+Actualizado: 28 de diciembre de 2026.
 Capturas reales con medios de demostración.
 
 ## Instalar y empezar
@@ -632,6 +632,26 @@ Clic derecho en el nombre de la pista de música, «Atenuar bajo otra pista…»
 ### Volumen final
 
 En Renderizar, Volumen final deja el archivo a −14 LUFS (redes y YouTube), −16 (podcast) o −23 (emisión de TV).
+
+## Generador de sonidos y música
+
+Novedad de la 0.30: crea efectos de sonido y música originales sin salir del programa.
+
+### Elegir y ajustar
+
+Abre Insertar > Generar medios > Generador de sonidos y música…. Busca un sonido de la lista (barridos, golpes, clics, campanas, láseres, ambientes o música), pulsa Escuchar y mueve los ajustes. Otra variación da un sonido distinto con el mismo carácter. Mis sonidos guarda los tuyos para otros proyectos.
+
+### Colocarlo en el montaje
+
+Insertar en el montaje lo pone en la pista Sonidos o en la que elijas. Con El punto fuerte cae en la posición, la cima de un barrido o el final de una subida coincide con el corte. La duración se puede ajustar al tramo marcado, a la selección o a todo el montaje.
+
+### Cambiarlo después
+
+Clic derecho en el clip > Editar sonido generado…. Cambia los ajustes y se sustituye en su sitio; Ctrl+Z lo deshace. Los archivos WAV quedan en la carpeta Sonidos, junto al proyecto.
+
+### Límites
+
+Los sonidos se crean por síntesis en tu equipo, sin Internet ni grabaciones de terceros. No genera voces ni canciones: la música sirve de fondo. Los paquetes instalados pueden añadir sonidos a la lista.
 
 ## Subtítulos automáticos y edición
 

@@ -1,8 +1,8 @@
 const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {promisify}=require('node:util'),run=promisify(require('node:child_process').execFile);
 const {tools,validate}=require('./mcp-tools.cjs'),model=require('./mcp-edit.cjs'),io=require('./project-io.cjs');
-const engine=require('./render-engine.cjs');
-function createBridge({directory,getWindow,isBusy=()=>false,setProjectPath=()=>{},authorizeRender,subtitles,authorizeRecording,queueDialog=()=>{},clearDialogs=()=>{},captureSources,captureThumbnail}){
+const engine=require('./render-engine.cjs'),sounds=require('./sound-service.cjs');
+function createBridge({directory,getWindow,isBusy=()=>false,setProjectPath=()=>{},authorizeRender,subtitles,authorizeRecording,queueDialog=()=>{},clearDialogs=()=>{},captureSources,captureThumbnail,saveSound}){
  let server=null,token='',enabled=false,queue=Promise.resolve(),job=null,recordingAllowed=false;
  const connections=new Set(),descriptor=path.join(directory,'connection.json'),settings=path.join(directory,'settings.json');
  const evaluate=async(method,args)=>{
@@ -82,7 +82,22 @@ function createBridge({directory,getWindow,isBusy=()=>false,setProjectPath=()=>{
    await idle();const image=await evaluate('preview',{time:a.time,width:a.width||640,height:a.height||360});if(a.path){const file=await destination(a.path,a.overwrite,'png');await fs.writeFile(file,Buffer.from(image,'base64'),{flag:a.overwrite?'w':'wx'});}return {content:[{type:'image',data:image,mimeType:'image/png'},{type:'text',text:JSON.stringify({time:a.time,path:a.path||null})}]};
   }
   if(name==='cinema_save'){await idle();const file=await destination(a.path,a.overwrite,'lqts'),p=await current();await io.saveProject(file,p);setProjectPath(file);return {path:file,revision:model.revision(p)};}
+  if(name==='cinema_sounds'){const S=sounds.model,{mine,packs}=await evaluate('sounds');return {types:[...S.types.values()].map(t=>({type:t.id,name:t.name,category:t.category,duration:{min:t.duration[0],max:t.duration[1],default:t.duration[2]},loop:!!t.loop,params:t.params.map(p=>p.options?{key:p.key,label:p.label,options:p.options.map(([value,label])=>({value,label})),default:p.value}:{key:p.key,label:p.label,min:p.min,max:p.max,default:p.value,...(p.unit?{unit:p.unit}:{})})})),
+   presets:[...S.presets.map(p=>({id:p.id,name:p.name,type:p.type,duration:p.duration,loop:p.loop})),...packs.flatMap(g=>g.sounds.map(x=>({id:'pack:'+g.id+':'+x.id,name:x.name,type:x.recipe.type,duration:x.recipe.duration,pack:g.name}))),...mine.map(r=>({id:'mine:'+r.name,name:r.name,type:r.type,duration:r.duration}))]};}
   await idle();const old=await current();
+  if(name==='cinema_sound'){
+   if(!a.preset&&!a.type)throw Error('Indica preset o type. Consulta cinema_sounds');let base;
+   if(a.preset){const factory=sounds.model.presets.find(p=>p.id===a.preset);if(factory)base=sounds.model.fromPreset(factory);else{const {mine,packs}=await evaluate('sounds');base=mine.find(r=>'mine:'+r.name===a.preset)||packs.flatMap(g=>g.sounds.map(x=>({key:'pack:'+g.id+':'+x.id,recipe:x.recipe}))).find(x=>x.key===a.preset)?.recipe;}if(!base)throw Error('Sonido desconocido: '+a.preset);if(a.type&&a.type!==base.type)throw Error('type no coincide con el preset');}
+   else base=sounds.model.create(a.type);
+   const recipe=sounds.model.normalize({...base,name:a.name??base.name,duration:a.duration??base.duration,seed:a.seed??base.seed,loop:a.loop??base.loop,params:{...base.params,...a.params}});
+   const target=a.trackId!==undefined?old.tracks.find(t=>t.id===a.trackId):null;if(a.trackId!==undefined&&target?.kind!=='audio')throw Error('trackId debe ser una pista de audio');
+   const saved=a.path?await sounds.save(recipe,{filePath:absolute(a.path),overwrite:!!a.overwrite}):await saveSound(recipe),p=structuredClone(old);
+   if(!p.library.some(x=>x.filePath===saved.filePath))p.library.push({name:saved.name,kind:'audio',filePath:saved.filePath});
+   let placed=null;if(a.at!==undefined){let start=a.at-(a.align===false?0:saved.anchor),offset=0;if(start<0){offset=-start;start=0;}const duration=saved.durationSeconds-offset,free=t=>t.clips.every(c=>c.startSeconds>=start+duration-.001||c.startSeconds+c.durationSeconds<=start+.001);
+    let t=target?p.tracks.find(t=>t.id===a.trackId):p.tracks.find(t=>t.kind==='audio'&&t.role==='sounds'&&free(t));if(!t){t={id:'sounds-'+crypto.randomUUID(),kind:'audio',role:'sounds',name:'Sonidos',envelope:[],clips:[],gain:1,pan:0,mute:false,solo:false};p.tracks.push(t);}
+    t.clips.push({kind:'audio',filePath:saved.filePath,name:recipe.name,startSeconds:start,durationSeconds:duration,sourceOffsetSeconds:offset,sourceDurationSeconds:saved.durationSeconds,playbackRate:1,gain:1,fadeInSeconds:0,fadeOutSeconds:0});placed={trackId:t.id,start,duration,strongPoint:start+saved.anchor-offset};}
+   return {...await apply(p,old),sound:{path:saved.filePath,durationSeconds:saved.durationSeconds,anchor:saved.anchor,recipe},placed};
+  }
   if(name==='cinema_new'||name==='cinema_open'){
    if((old.tracks.some(t=>t.clips.length)||old.library.length)&&!a.discardCurrent)throw Error('Hay contenido en el proyecto actual. Guarda primero o indica discardCurrent=true');
    const loaded=name==='cinema_open'?await io.openProject(absolute(a.path)):{project:{format:'LQTAC Studio',version:1,name:a.name,library:[],tracks:[],time:0},missing:[]};

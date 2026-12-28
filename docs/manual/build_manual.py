@@ -128,7 +128,7 @@ for i,p in enumerate(PAGES):
     footer(number);c.showPage()
 if overflows:raise RuntimeError(chr(10).join(overflows))
 c.save()
-md=['# Cinema Studio by LQTAC '+VERSION+' - Manual de usuario','','Actualizado: 22 de noviembre de 2026.','Capturas reales con medios de demostración.']
+md=['# Cinema Studio by LQTAC '+VERSION+' - Manual de usuario','','Actualizado: 28 de diciembre de 2026.','Capturas reales con medios de demostración.']
 for p in PAGES:
     md.extend(['','## '+p['title'],'',p['lead']])
     if p.get('image'):md.extend(['','![Captura de '+p['title']+'](assets/'+p['image']+')','',p['caption']])

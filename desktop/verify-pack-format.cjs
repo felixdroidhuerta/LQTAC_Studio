@@ -21,7 +21,7 @@ const files=()=>({'cover.png':png(32,18),'frames/marco.png':png(64,64,[10,30,60,
   const official=format.generateKeys(),stranger=format.generateKeys();const trustedKeys=[{id:official.id,name:'LQTAC (oficial)',publicKey:official.publicKey}];
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'lqpack-'));
   const built=format.build(manifest(),files(),official.privateKey,{appVersion:'0.24.0'});
-  assert.deepEqual(built.summary.counts,{subtitleFrames:1,titles:1,images:1,masks:1,presets:1});
+  assert.deepEqual(built.summary.counts,{subtitleFrames:1,titles:1,images:1,masks:1,presets:1,sounds:0});
   const verified=format.verify(built.buffer,{trustedKeys,appVersion:'0.24.0'});assert.equal(verified.signer.name,'LQTAC (oficial)');
   // Tampering: a changed byte in an image or in the manifest breaks the signature.
   const data=JSON.parse(built.buffer);const changed=Buffer.from(data.files['images/estrella.png'],'base64');changed[changed.length-20]^=1;
@@ -40,6 +40,10 @@ const files=()=>({'cover.png':png(32,18),'frames/marco.png':png(64,64,[10,30,60,
   bad(m=>{m.content.masks[0].motion='spin';},/Movimiento/);
   bad(m=>{m.content.titles[0].generator.objects[1].onclick='x';},/no válido/);
   bad((m,f)=>{f['images/estrella.png']=Buffer.from('<script>');},/PNG/);
+  // Sounds: generator recipes only, checked like the rest, and only for versions that have the generator.
+  const S=require('../dist/assets/sound-model.js'),sound=()=>({id:'barrido',name:'Barrido',recipe:S.create('whoosh')}),withSounds=(edit=()=>{})=>{const m={...manifest(),minAppVersion:'0.30.0'};m.content.sounds=[sound()];edit(m);return ()=>format.build(m,files(),official.privateKey,{appVersion:'0.30.0'});};
+  const packed=withSounds()();assert.equal(packed.summary.counts.sounds,1);assert.equal(format.verify(packed.buffer,{trustedKeys,appVersion:'0.30.0'}).manifest.content.sounds[0].recipe.type,'whoosh');
+  assert.throws(withSounds(m=>{m.minAppVersion='0.29.0';}),/versión mínima 0\.30\.0/);assert.throws(withSounds(m=>{m.content.sounds[0].recipe.params.from=1;}),/Tono inicial/);assert.throws(withSounds(m=>{m.content.sounds[0].recipe.script='x';}),/no admitido/);assert.throws(withSounds(m=>{m.content.sounds.push(sound());}),/repetido/);
   assert.throws(()=>format.build({...manifest(),minAppVersion:'0.25.0'},files(),official.privateKey,{appVersion:'0.24.0'}),/0\.25\.0/);
   // Store: install, update, refuse downgrade, enable/disable, asset, remove.
   const store=createPacksStore({directory:path.join(root,'packs'),appVersion:'0.24.0',trustedKeys});

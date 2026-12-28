@@ -21,6 +21,13 @@ La versión local añade pista de subtítulos editable, Whisper small multiling�
 
 ## Funciones actuales
 
+**Novedad 0.30.0 · Generador de sonidos y música** (en el código; el portable publicado más reciente es el 0.29.0)**:**
+- **Insertar › Generar medios › Generador de sonidos y música…:** 53 sonidos listos para usar de 19 tipos (barridos, golpes, clics, campanas, fuego, lluvia, viento, proyector, música en 8 estilos…), sintetizados en el equipo, sin conexión ni grabaciones de terceros.
+- **Ajustes y variaciones:** tono, duración, reverberación, panorama y más, con onda y escucha. «Otra variación» da un sonido distinto con el mismo carácter.
+- **Al montaje:** el punto fuerte del sonido cae justo en el corte, y la duración se ajusta al tramo o al montaje. El clip se puede volver a editar después.
+- **Paquetes con sonidos:** Pack Studio puede incluir sonidos en un `.lqpack`.
+- **MCP con 27 herramientas:** `cinema_sounds` y `cinema_sound`.
+
 **Novedad 0.29.0 · Transiciones, rótulos y audio:**
 - **10 transiciones nuevas:** destello blanco y dorado, fundido a negro, puerta de luz, desenfoque, zoom de luz, barridos arriba y abajo, mancha de tinta y película quemada.
 - **Corrección:** las transiciones hacia un rótulo ya no quedan ocultas bajo las pistas inferiores.

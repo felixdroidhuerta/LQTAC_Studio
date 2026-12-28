@@ -44,6 +44,7 @@
    await Promise.all(active().flatMap(p=>content(p,'subtitleFrames').map(f=>load(p.id,f.image))));
    refreshMaskPicker();for(const fn of listeners)try{fn();}catch{}scheduleRender();})();return loading;}
  window.LQTACPacks={refresh,ready:()=>loading,list:()=>packs.map(p=>({id:p.id,name:p.name,version:p.version,author:p.author,enabled:p.enabled,signer:p.signer?.name||null})),
+  sounds:()=>active().map(p=>({id:p.id,name:p.name,sounds:content(p,'sounds').map(x=>({id:x.id,name:x.name,recipe:{...structuredClone(x.recipe),name:x.name}}))})).filter(g=>g.sounds.length),
   frame,frameDefinition,frameOptions,templateOptions,imageOptions,imageName,buildTitle,imageSync,imageFor,preload,presets,masks,onChange:fn=>{listeners.add(fn);return ()=>listeners.delete(fn);}};
 
  // Transition masks from packs: loaded through the dialog's own file input so they follow the normal mask path.
@@ -71,14 +72,14 @@
 .packs-empty{border:1px dashed #436389;border-radius:12px;padding:26px;text-align:center;color:#9fb6d6;font-size:13px}
 @media (max-width:620px){.pack-card{grid-template-columns:1fr}.pack-cover{width:100%}.pack-actions{justify-items:start}}`;document.head.append(style);
  const dialog=document.createElement('dialog');dialog.id='packsDialog';dialog.setAttribute('aria-labelledby','packsTitle');
- dialog.innerHTML='<h2 id="packsTitle">Paquetes de contenido</h2><p>Marcos para subtítulos, rótulos e imágenes, máscaras de transición y presets de efectos que se añaden a los del programa. Solo se instalan paquetes oficiales firmados; nunca contienen programas ni código. Siguen instalados al actualizar Cinema Studio.</p><div id="packsList" aria-live="polite"></div><footer><span id="packsStatus" role="status"></span><span><button type="button" id="packsInstall">Instalar paquete…</button> <button type="button" id="packsClose">Cerrar</button></span></footer>';
+ dialog.innerHTML='<h2 id="packsTitle">Paquetes de contenido</h2><p>Marcos para subtítulos, rótulos e imágenes, máscaras de transición, presets de efectos y sonidos que se añaden a los del programa. Solo se instalan paquetes oficiales firmados; nunca contienen programas ni código. Siguen instalados al actualizar Cinema Studio.</p><div id="packsList" aria-live="polite"></div><footer><span id="packsStatus" role="status"></span><span><button type="button" id="packsInstall">Instalar paquete…</button> <button type="button" id="packsClose">Cerrar</button></span></footer>';
  document.body.append(dialog);dialog.addEventListener('keydown',e=>e.stopPropagation());
  const status=t=>{dialog.querySelector('#packsStatus').textContent=t||'';};
  const count=(n,a,b)=>n?n+' '+(n===1?a:b):'';
  async function renderList(){
   const list=dialog.querySelector('#packsList');
   if(!packs.length){list.innerHTML='<div class="packs-empty">No hay paquetes instalados. Pulsa <b>Instalar paquete…</b> o haz doble clic en un archivo <b>.lqpack</b>.</div>';return;}
-  list.innerHTML=packs.map(p=>{const c=k=>content(p,k).length,parts=[count(c('subtitleFrames'),'marco de subtítulos','marcos de subtítulos'),count(c('titles'),'rótulo','rótulos'),count(c('images'),'imagen','imágenes'),count(c('masks'),'máscara','máscaras'),count(c('presets'),'preset','presets')].filter(Boolean);
+  list.innerHTML=packs.map(p=>{const c=k=>content(p,k).length,parts=[count(c('subtitleFrames'),'marco de subtítulos','marcos de subtítulos'),count(c('titles'),'rótulo','rótulos'),count(c('images'),'imagen','imágenes'),count(c('masks'),'máscara','máscaras'),count(c('presets'),'preset','presets'),count(c('sounds'),'sonido','sonidos')].filter(Boolean);
    return '<article class="pack-card'+(p.enabled?'':' off')+'" data-pack="'+esc(p.id)+'"><div class="pack-cover" role="img" aria-label="Portada de '+esc(p.name)+'"></div><div><h3>'+esc(p.name)+(p.signer?'<span class="pack-badge">'+esc(p.signer.name)+'</span>':'')+'</h3><p class="pack-meta">Versión '+esc(p.version)+' · '+esc(p.author)+'</p>'+(p.description?'<p class="desc">'+esc(p.description)+'</p>':'')+'<p class="pack-content">'+esc(parts.join(' · '))+'</p></div><div class="pack-actions"><label><input type="checkbox" data-enable'+(p.enabled?' checked':'')+'> Activado</label><button type="button" data-remove>Desinstalar</button></div></article>';}).join('');
   for(const card of list.querySelectorAll('.pack-card')){const p=packs.find(x=>x.id===card.dataset.pack);
    if(p.cover)desktop.packAsset(p.id,p.cover).then(url=>{card.querySelector('.pack-cover').style.backgroundImage='url("'+url+'")';}).catch(()=>{});

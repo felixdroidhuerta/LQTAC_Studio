@@ -4,6 +4,7 @@ const G=require('../dist/assets/generator-model.js'),M=require('../dist/assets/t
 const topics={
 inicio:()=>`# Cinema Studio por MCP · guía para asistentes
 Temas: diagramas (flujo completo de un vídeo explicativo con gráficos sincronizados), rotulos (esquema JSON de títulos y diagramas), composicion (pantalla dividida, capturas, zoom), sincronia (tiempos de palabras).
+Sonidos y música: cinema_sounds da el catálogo y cinema_sound genera e inserta. En una transición usa un barrido con at = instante del corte; para música de fondo, type music con duration = la del vídeo y baja la pista con updateTrack duck cuando haya voz.
 Reglas: lee cinema_project antes de editar y usa su revision; tras cada cinema_edit la revisión cambia. Comprueba el resultado con cinema_preview en varios instantes. Guarda con cinema_save antes de cambios grandes.`,
 diagramas:()=>`# Vídeo explicativo con diagramas animados (flujo automático)
 1. cinema_new (o cinema_open) y cinema_import del vídeo del presentador y de las capturas (png/jpg).

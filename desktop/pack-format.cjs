@@ -4,12 +4,14 @@
 // File layout (UTF-8 JSON):
 //   {format:'LQTAC Pack',formatVersion:1,manifest:{...},files:{'path':'<base64>'},signature:{key,algorithm:'ed25519',value}}
 // Signed bytes: 'LQTAC Pack v1\n' + canonical(manifest) + '\n' + one 'path sha256' line per file, sorted by path.
+// Sounds are recipes for the built-in generator (sound-model.js), not audio files; they need Cinema Studio 0.30.0.
 // Nothing in a pack is executed: every entry is validated against the same models the editor uses.
 const crypto=require('node:crypto'),path=require('node:path');
 const FORMAT='LQTAC Pack',FORMAT_VERSION=1;
 const LIMITS={file:20*1024*1024,total:200*1024*1024,files:1000,manifest:4*1024*1024};
 const ID=/^[a-z0-9]+(?:\.[a-z0-9][a-z0-9-]{0,40}){1,3}$/,ITEM=/^[a-z0-9][a-z0-9-]{0,47}$/,FILE=/^[A-Za-z0-9][A-Za-z0-9_-]*(?:\/[A-Za-z0-9][A-Za-z0-9_.-]*)*\.(png|jpe?g)$/i;
 const SEMVER=/^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})$/;
+const SOUNDS_VERSION='0.30.0';
 const MASK_MOTIONS=['none','zoomIn','zoomOut','left','right','up','down','shake'];
 const model=name=>require(path.join(__dirname,'..','dist','assets',name));
 
@@ -52,8 +54,8 @@ function validateManifest(manifest,files,{appVersion}={}){
   if(total>LIMITS.total)throw Error('El paquete supera 200 MB');
   const used=new Set(),file=(p,label,png=false)=>{if(typeof p!=='string'||!info[p])throw Error(label+': falta el archivo «'+p+'»');if(png&&info[p].type!=='png')throw Error(label+': debe ser PNG');used.add(p);return info[p];};
   if(manifest.cover!==undefined)file(manifest.cover,'Portada');
-  const c=manifest.content;only(c,['subtitleFrames','titles','images','masks','presets'],'Contenido');
-  const lists={subtitleFrames:c.subtitleFrames||[],titles:c.titles||[],images:c.images||[],masks:c.masks||[],presets:c.presets||[]};
+  const c=manifest.content;only(c,['subtitleFrames','titles','images','masks','presets','sounds'],'Contenido');
+  const lists={subtitleFrames:c.subtitleFrames||[],titles:c.titles||[],images:c.images||[],masks:c.masks||[],presets:c.presets||[],sounds:c.sounds||[]};
   for(const [k,v] of Object.entries(lists))if(!Array.isArray(v)||v.length>500)throw Error('Lista '+k+' no válida');
   if(!Object.values(lists).some(v=>v.length))throw Error('El paquete no contiene nada');
   const subtitle=model('subtitle-model.js'),fonts=model('font-model.js'),generator=model('generator-model.js');
@@ -83,6 +85,9 @@ function validateManifest(manifest,files,{appVersion}={}){
   }
   uniqueIds(lists.presets,'Preset');
   for(const p of lists.presets){only(p,['id','name','kind','key','values','animation'],'Preset «'+p.id+'»');text(p.name,80,'Nombre del preset');if(!['video','audio'].includes(p.kind)||typeof p.key!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(p.key)||!p.values||typeof p.values!=='object'||Array.isArray(p.values))throw Error('Preset «'+p.name+'» no válido');if(JSON.stringify(p).length>200000)throw Error('Preset demasiado grande');}
+  uniqueIds(lists.sounds,'Sonido');
+  if(lists.sounds.length&&(!manifest.minAppVersion||compareVersions(manifest.minAppVersion,SOUNDS_VERSION)<0))throw Error('Un paquete con sonidos necesita versión mínima '+SOUNDS_VERSION);
+  for(const x of lists.sounds){only(x,['id','name','recipe'],'Sonido «'+x.id+'»');text(x.name,80,'Nombre del sonido');try{model('sound-model.js').validate(x.recipe);}catch(error){throw Error('Sonido «'+x.name+'»: '+error.message);}}
   const unused=paths.filter(p=>!used.has(p));if(unused.length)throw Error('Archivo no usado en el paquete: '+unused[0]);
   if(Buffer.byteLength(JSON.stringify(manifest))>LIMITS.manifest)throw Error('Manifiesto demasiado grande');
   return {id:manifest.id,version:manifest.version,counts:Object.fromEntries(Object.entries(lists).map(([k,v])=>[k,v.length])),bytes:total};
@@ -115,4 +120,4 @@ function build(manifest,files,privateKeyPem,{appVersion}={}){
 }
 function generateKeys(){const {publicKey,privateKey}=crypto.generateKeyPairSync('ed25519');const pub=publicKey.export({type:'spki',format:'pem'});return {publicKey:pub,privateKey:privateKey.export({type:'pkcs8',format:'pem'}),id:keyId(pub)};}
 
-module.exports={FORMAT,FORMAT_VERSION,LIMITS,ID,ITEM,FILE,MASK_MOTIONS,canonical,compareVersions,imageInfo,validateManifest,verify,build,generateKeys,keyId,signedBytes};
+module.exports={FORMAT,FORMAT_VERSION,SOUNDS_VERSION,LIMITS,ID,ITEM,FILE,MASK_MOTIONS,canonical,compareVersions,imageInfo,validateManifest,verify,build,generateKeys,keyId,signedBytes};

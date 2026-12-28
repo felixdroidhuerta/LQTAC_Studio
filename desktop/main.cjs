@@ -399,6 +399,16 @@ ipcMain.handle('presets-load',event=>{recordingSender(event);return presetsStore
 ipcMain.handle('presets-save',(event,list)=>{recordingSender(event);return presetsStore.save(list);});
 ipcMain.handle('presets-export',(event,list,name)=>{recordingSender(event);return presetsStore.exportPresets(list,name);});
 ipcMain.handle('presets-import',event=>{recordingSender(event);return presetsStore.importPresets();});
+// Sound generator: WAV files go next to the saved project (folder Sonidos) or, without one, to Documentos/Cinema Studio/Sonidos.
+const soundService=require('./sound-service.cjs'),soundLibrary=soundService.createSoundLibrary(path.join(app.getPath('userData'),'presets'));
+const soundDirectories=()=>[...(currentProjectPath?[path.join(path.dirname(currentProjectPath),'Sonidos')]:[]),path.join(app.getPath('documents'),'Cinema Studio','Sonidos')];
+ipcMain.handle('sound-generate',(event,recipe)=>{recordingSender(event);return soundService.saveInFirst(recipe,soundDirectories());});
+ipcMain.handle('sound-export',async(event,recipe)=>{recordingSender(event);const {name}=soundService.model.normalize(recipe),r=await dialog.showSaveDialog(mainWindow,{title:'Exportar sonido (WAV)',defaultPath:path.join(app.getPath('documents'),soundService.fileName(name)+'.wav'),filters:[{name:'Audio WAV',extensions:['wav']}]});if(r.canceled||!r.filePath)return {canceled:true};
+  // The system dialog has already asked before replacing an existing file.
+  return {canceled:false,...await soundService.save(recipe,{filePath:/\.wav$/i.test(r.filePath)?r.filePath:r.filePath+'.wav',overwrite:/\.wav$/i.test(r.filePath)})};});
+ipcMain.handle('sound-recipe',(event,filePath)=>{recordingSender(event);return soundService.recipeOf(filePath);});
+ipcMain.handle('sounds-load',event=>{recordingSender(event);return soundLibrary.load();});
+ipcMain.handle('sounds-save',(event,list)=>{recordingSender(event);return soundLibrary.save(list);});
 // Content packs (.lqpack): signed, data-only bundles installed in userData/packs (see packs-store.cjs).
 const packTrustedKeys=[...require('./pack-keys.cjs').keys];
 if(!app.isPackaged&&process.env.LQTAC_PACK_TEST_PUBLIC_KEY){const pem=process.env.LQTAC_PACK_TEST_PUBLIC_KEY;packTrustedKeys.push({id:require('./pack-format.cjs').keyId(pem),name:'Clave de pruebas',publicKey:pem});}
@@ -407,7 +417,7 @@ const packsChanged=()=>{if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webC
 async function installPackWithConfirmation(filePath){
   if(!filePath){const r=await dialog.showOpenDialog(mainWindow,{title:'Instalar paquete de Cinema Studio',properties:['openFile'],filters:[{name:'Paquete de Cinema Studio',extensions:['lqpack']}]});if(r.canceled||!r.filePaths[0])return null;filePath=r.filePaths[0];}
   let info;try{info=await packsStore.inspect(filePath);}catch(error){await dialog.showMessageBox(mainWindow,{type:'error',title:'Paquete no instalado',message:'No se puede instalar este paquete',detail:error.message,noLink:true});return {error:error.message};}
-  const {manifest,signer,summary}=info.verified,c=summary.counts,parts=[[c.subtitleFrames,'marco de subtítulos','marcos de subtítulos'],[c.titles,'rótulo','rótulos'],[c.images,'imagen','imágenes'],[c.masks,'máscara de transición','máscaras de transición'],[c.presets,'preset de efectos','presets de efectos']].filter(([n])=>n).map(([n,a,b])=>n+' '+(n===1?a:b));
+  const {manifest,signer,summary}=info.verified,c=summary.counts,parts=[[c.subtitleFrames,'marco de subtítulos','marcos de subtítulos'],[c.titles,'rótulo','rótulos'],[c.images,'imagen','imágenes'],[c.masks,'máscara de transición','máscaras de transición'],[c.presets,'preset de efectos','presets de efectos'],[c.sounds,'sonido','sonidos']].filter(([n])=>n).map(([n,a,b])=>n+' '+(n===1?a:b));
   const verb=!info.current?'Instalar':info.comparison>0?'Actualizar':info.comparison===0?'Reinstalar':'Volver a la versión';
   const detail=[manifest.description||'','Versión '+manifest.version+' · '+manifest.author,'Firmado por: '+signer.name,'Contenido: '+parts.join(', '),info.current?'Instalada ahora: '+info.current.version:''].filter(Boolean).join(String.fromCharCode(10));
   const answer=await dialog.showMessageBox(mainWindow,{type:info.comparison<0?'warning':'question',title:'Paquete de Cinema Studio',message:verb+' «'+manifest.name+'»?',detail,buttons:[verb,'Cancelar'],defaultId:0,cancelId:1,noLink:true});
@@ -486,7 +496,7 @@ const automationBridge=require('./mcp-bridge.cjs').createBridge({
  clearDialogs:()=>{automationDialogAnswers.length=0;},
  captureSources:automationCaptureSources,captureThumbnail:automationCaptureThumbnail,
  recordingActive:()=>cameraRecording.active()||audioRecording.active(),
- subtitles:subtitlesService
+ subtitles:subtitlesService,saveSound:recipe=>soundService.saveInFirst(recipe,soundDirectories())
 });
 function automationConfig(){return {mcpServers:{'cinema-studio':{command:process.execPath,args:[path.join(__dirname,'mcp-server.cjs')],env:{ELECTRON_RUN_AS_NODE:'1',CINEMA_MCP_DIR:automationDirectory}}}};}
 function automationClients(){return require('./mcp-clients.cjs').clients({command:process.execPath,server:path.join(__dirname,'mcp-server.cjs'),directory:automationDirectory});}

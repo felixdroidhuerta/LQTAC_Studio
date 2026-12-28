@@ -1,6 +1,6 @@
 """Build the branded PDF from maintained content and real desktop captures."""
 from pathlib import Path
-import sys,json
+import os,sys,json
 from xml.sax.saxutils import escape
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.pdfgen import canvas
@@ -17,13 +17,17 @@ ASSETS=Path(__file__).parent/'assets'
 VERSION=sys.argv[2] if len(sys.argv)>2 else json.loads((ROOT/'desktop/portable-package.json').read_text(encoding='utf-8'))['version']
 OUT=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/f'output/pdf/Cinema_Studio_Manual_de_usuario_{VERSION}.pdf'
 OUT.parent.mkdir(parents=True,exist_ok=True)
-for name,file in [('Segoe','segoeui.ttf'),('SegoeB','segoeuib.ttf')]:
-    pdfmetrics.registerFont(TTFont(name,str(Path('C:/Windows/Fonts')/file)))
+# Segoe UI on Windows. Elsewhere, LQTAC_MANUAL_FONTS="regular.ttf;bold.ttf" gives the two fonts to use instead.
+FONTS=os.environ.get('LQTAC_MANUAL_FONTS','C:/Windows/Fonts/segoeui.ttf;C:/Windows/Fonts/segoeuib.ttf').split(';')
+for name,file in zip(('Segoe','SegoeB'),FONTS):
+    pdfmetrics.registerFont(TTFont(name,file))
 pdfmetrics.registerFontFamily('Segoe',normal='Segoe',bold='SegoeB',italic='Segoe',boldItalic='SegoeB')
 NAVY=HexColor('#0b203d'); BLUE=HexColor('#2675c8'); CYAN=HexColor('#23adc7')
 INK=HexColor('#152b43'); GRAY=HexColor('#52657a'); LIGHT=HexColor('#e5edf5')
 W,H=612,792; LEFT=48; RIGHT=564; WIDTH=RIGHT-LEFT; BOTTOM=55
-BODY=ParagraphStyle('body',fontName='Segoe',fontSize=10.2,leading=15,textColor=INK)
+# Other fonts are usually wider than Segoe UI: a slightly smaller body keeps the same pages.
+BODY_SIZE=10.2 if 'LQTAC_MANUAL_FONTS' not in os.environ else 9.5
+BODY=ParagraphStyle('body',fontName='Segoe',fontSize=BODY_SIZE,leading=15 if BODY_SIZE>10 else 13,textColor=INK)
 HEAD=ParagraphStyle('head',fontName='SegoeB',fontSize=11.3,leading=15,textColor=NAVY)
 LEAD=ParagraphStyle('lead',fontName='Segoe',fontSize=11.2,leading=16,textColor=GRAY)
 TITLE=ParagraphStyle('title',fontName='SegoeB',fontSize=25,leading=29,textColor=NAVY)
@@ -78,7 +82,7 @@ para('Manual de usuario',LEFT,609,WIDTH,ParagraphStyle('cover',parent=TITLE,font
 para('Editar, crear y dar forma a tu proyecto.',LEFT,548,WIDTH,LEAD)
 y=image('01-interfaz.png',505,max_h=335)
 para('Montaje · Audio · FX · Títulos · Subtítulos · Trayectoria · Captura',LEFT,y-13,WIDTH,HEAD)
-para('Actualizado · 22 de noviembre de 2026\nCapturas reales de la aplicación con medios de demostración.',LEFT,108,WIDTH,CAP)
+para('Actualizado · 28 de diciembre de 2026\nCapturas reales de la aplicación con medios de demostración.',LEFT,108,WIDTH,CAP)
 footer(1);c.showPage()
 
 # Two-column, linked contents.

@@ -21,3 +21,5 @@ Para actualizar las capturas, ejecutar el script con el Electron local de `deskt
 La revisión contrasta el contenido con `FUNCIONAMIENTO.md`, `developer.md` y los controles del código. Las imágenes usan un montaje ficticio con gradientes y tonos de prueba. Los subtítulos de ejemplo son manuales; no se presentan como resultados de transcripción. El documento no certifica requisitos de hardware ni compatibilidad universal con VEGAS.
 
 Al actualizar: revisar nombres de menús, atajos, perfiles de exportación y límites; regenerar capturas; construir el PDF; renderizar todas sus páginas con Poppler e inspeccionar legibilidad, cortes y composición. No publicar automáticamente esta documentación en GitHub sin solicitud del usuario.
+
+Sin las fuentes de Windows, `LQTAC_MANUAL_FONTS="regular.ttf;bold.ttf"` indica otras dos. El PDF de la 0.30.0 se construyó así, con Open Sans.

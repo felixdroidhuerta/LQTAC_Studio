@@ -637,6 +637,10 @@ En Renderizar, Volumen final deja el archivo a −14 LUFS (redes y YouTube), −
 
 Novedad de la 0.30: crea efectos de sonido y música originales sin salir del programa.
 
+![Captura de Generador de sonidos y música](assets/41-generador-sonidos.png)
+
+El generador: lista de sonidos, onda con el punto fuerte en amarillo, ajustes y colocación en el montaje.
+
 ### Elegir y ajustar
 
 Abre Insertar > Generar medios > Generador de sonidos y música…. Busca un sonido de la lista (barridos, golpes, clics, campanas, láseres, ambientes o música), pulsa Escuchar y mueve los ajustes. Otra variación da un sonido distinto con el mismo carácter. Mis sonidos guarda los tuyos para otros proyectos.

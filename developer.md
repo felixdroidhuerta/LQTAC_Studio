@@ -10,7 +10,7 @@
 - **Proceso principal:** `sound-service.cjs` sintetiza en un `worker_thread` y guarda Mis sonidos en `userData/presets/my-sounds.json`. IPC: `soundGenerate`, `soundExport`, `soundRecipe`, `soundsLoad`, `soundsSave`.
 - **Paquetes:** `content.sounds: [{id,name,recipe}]`. `pack-format.cjs` exporta `SOUNDS_VERSION`; Pack Studio lo usa para saber si las reglas admiten sonidos.
 - **Añadir un tipo:** entrada en `types` con sus parámetros, al menos un sonido de fábrica, y sus textos en `dist/assets/i18n/*.js` (`verify-i18n.cjs` avisa de los que falten).
-- **Portable:** `build-portable.ps1` ya copia `sound-service.cjs`. Antes de generar el 0.30.0 hay que construir el PDF del manual de esa versión.
+- **Portable:** `build-portable.ps1` ya copia `sound-service.cjs`. El 0.30.0 se montó sobre el portable publicado 0.29.0 (mismo Electron, FFmpeg y motores), sustituyendo solo los archivos de la aplicación que cambian y el manual.
 
 ## 0.29.0 · transiciones, rótulos y audio · 18/12/2026
 

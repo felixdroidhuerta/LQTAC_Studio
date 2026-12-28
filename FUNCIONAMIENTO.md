@@ -6,7 +6,7 @@
 
 **Insertar › Generar medios › Generador de sonidos y música…** crea efectos y música originales por síntesis, en el propio equipo y sin conexión.
 
-- **Contenido:** 19 tipos con sus ajustes y 53 sonidos de fábrica, agrupados y con buscador. La música tiene 8 estilos.
+- **Contenido:** 22 tipos con sus ajustes y 64 sonidos de fábrica, agrupados y con buscador. La música tiene 8 estilos. El grupo **Ciencia ficción** trae láseres (disparo, ráfaga, cañón y rayo continuo), máquina del tiempo (aparece, desaparece y en marcha) y escáner de luz: son diseños propios, sin muestras ni nombres de series.
 - **Escucha:** onda, reproducción y «Escuchar al cambiar». **Otra variación** cambia el detalle y conserva el carácter; la misma receta suena siempre igual.
 - **Insertar en el montaje:** en la pista «Sonidos» (se crea si no existe) o en otra pista de audio. Con «El punto fuerte cae en la posición», la cima de un barrido o el final de una subida coincide con el cabezal. La duración se puede ajustar al tramo marcado, a la selección o al montaje.
 - **Otras salidas:** solo a la biblioteca, exportar WAV y **Mis sonidos** (se guardan para otros proyectos).
@@ -16,7 +16,7 @@
 - **MCP:** `cinema_sounds` (catálogo) y `cinema_sound` (generar e insertar).
 
 **Validación:**
-- `verify-sounds.cjs` (Electron): los 53 sonidos se generan sin valores inválidos ni saturación, los bucles cierran sin salto, y se comprueban la ventana, la inserción alineada, la edición posterior con deshacer, Mis sonidos, el MCP y que el sonido está en el corte del audio exportado.
+- `verify-sounds.cjs` (Electron): los 64 sonidos se generan sin valores inválidos ni saturación, los bucles cierran sin salto, y se comprueban la ventana, la inserción alineada, la edición posterior con deshacer, Mis sonidos, el MCP y que el sonido está en el corte del audio exportado.
 - `verify-pack-format.cjs`: paquetes con sonidos, recetas inválidas y versión mínima.
 - `verify-i18n.cjs`: textos en los cinco idiomas.
 

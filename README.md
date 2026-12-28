@@ -21,7 +21,7 @@ La versión local añade pista de subtítulos editable, Whisper small multiling�
 
 ## Funciones actuales
 
-**Novedad 0.30.0 · Generador de sonidos y música**:**
+**Novedad 0.30.0 · Generador de sonidos y música:**
 - **Insertar › Generar medios › Generador de sonidos y música…:** 64 sonidos listos para usar de 22 tipos (barridos, golpes, láseres, máquina del tiempo, escáner de luz, clics, campanas, fuego, lluvia, viento, proyector, música en 8 estilos…), sintetizados en el equipo, sin conexión ni grabaciones de terceros.
 - **Ajustes y variaciones:** tono, duración, reverberación, panorama y más, con onda y escucha. «Otra variación» da un sonido distinto con el mismo carácter.
 - **Al montaje:** el punto fuerte del sonido cae justo en el corte, y la duración se ajusta al tramo o al montaje. El clip se puede volver a editar después.
